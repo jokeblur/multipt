@@ -1,0 +1,5 @@
+<style>
+    html {
+        zoom: 80%;
+    }
+</style>
