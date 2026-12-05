@@ -6,6 +6,7 @@
         <meta name="description" content="PERMIGASTARA, asosiasi pengusaha minyak dan gas bumi, energi baru, dan energi terbarukan Indonesia.">
 
         <title>PERMIGASTARA | Professional dan Berdaya</title>
+        <link rel="icon" type="image/png" href="{{ asset('images/permigastara-logo.png') }}">
 
         @include('layouts._display-scale')
 
