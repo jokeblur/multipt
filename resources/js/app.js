@@ -36,3 +36,57 @@ if (sidebar && sidebarToggle) {
         Offcanvas.getOrCreateInstance(sidebar).toggle();
     });
 }
+
+const publicCarousel = document.querySelector('[data-public-carousel]');
+
+if (publicCarousel) {
+    const slides = [...publicCarousel.querySelectorAll('.public-carousel-slide')];
+    const dots = [...publicCarousel.querySelectorAll('[data-carousel-dot]')];
+    const previousButton = publicCarousel.querySelector('[data-carousel-prev]');
+    const nextButton = publicCarousel.querySelector('[data-carousel-next]');
+    let activeSlide = 0;
+    let carouselTimer;
+
+    const showSlide = (index) => {
+        activeSlide = (index + slides.length) % slides.length;
+
+        slides.forEach((slide, slideIndex) => {
+            slide.classList.toggle('is-active', slideIndex === activeSlide);
+        });
+
+        dots.forEach((dot, dotIndex) => {
+            const isActive = dotIndex === activeSlide;
+            dot.classList.toggle('is-active', isActive);
+            dot.setAttribute('aria-selected', String(isActive));
+        });
+    };
+
+    const restartTimer = () => {
+        window.clearInterval(carouselTimer);
+        carouselTimer = window.setInterval(() => showSlide(activeSlide + 1), 5500);
+    };
+
+    previousButton?.addEventListener('click', () => {
+        showSlide(activeSlide - 1);
+        restartTimer();
+    });
+
+    nextButton?.addEventListener('click', () => {
+        showSlide(activeSlide + 1);
+        restartTimer();
+    });
+
+    dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+            showSlide(Number(dot.dataset.carouselDot));
+            restartTimer();
+        });
+    });
+
+    publicCarousel.addEventListener('mouseenter', () => window.clearInterval(carouselTimer));
+    publicCarousel.addEventListener('mouseleave', restartTimer);
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        restartTimer();
+    }
+}

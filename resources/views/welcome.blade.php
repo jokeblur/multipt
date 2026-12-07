@@ -41,6 +41,41 @@
 
         <main>
             <section class="public-hero">
+                @php
+                    $carouselItems = $landingMedia->where('type', 'image');
+                    $landingVideos = $landingMedia->where('type', 'video');
+
+                    if ($carouselItems->isEmpty()) {
+                        $carouselItems = collect([
+                            ['type' => 'image', 'title' => 'Sarasehan nasional PERMIGASTARA', 'url' => asset('images/public-hero-sarasehan.jpg')],
+                            ['type' => 'image', 'title' => 'Moving Forward PERMIGASTARA', 'url' => asset('images/public-hero-moving-forward.jpg')],
+                            ['type' => 'image', 'title' => 'Chasing Success', 'url' => asset('images/public-hero-chasing-success.jpg')],
+                            ['type' => 'image', 'title' => 'Dewan Pimpinan Nasional dan mitra', 'url' => asset('images/public-hero-working-together.jpg')],
+                            ['type' => 'image', 'title' => 'Training sektor minyak dan gas bumi', 'url' => asset('images/public-hero-training.jpg')],
+                        ]);
+                    }
+                @endphp
+                <div class="public-visual public-hero-carousel" data-public-carousel aria-label="Kegiatan PERMIGASTARA">
+                    <div class="public-carousel-track" aria-live="polite">
+                        @foreach ($carouselItems as $index => $item)
+                            <div class="public-carousel-slide {{ $index === 0 ? 'is-active' : '' }}">
+                                <img src="{{ $item instanceof \App\Models\LandingMedia ? $item->url() : $item['url'] }}" alt="{{ $item instanceof \App\Models\LandingMedia ? ($item->title ?? 'Media landing PERMIGASTARA') : $item['title'] }}">
+                            </div>
+                        @endforeach
+                    </div>
+                    <button class="public-carousel-control prev" type="button" data-carousel-prev aria-label="Gambar sebelumnya">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button class="public-carousel-control next" type="button" data-carousel-next aria-label="Gambar berikutnya">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                    <div class="public-carousel-dots" role="tablist" aria-label="Pilih gambar">
+                        @foreach ($carouselItems as $index => $item)
+                            <button class="{{ $index === 0 ? 'is-active' : '' }}" type="button" data-carousel-dot="{{ $index }}" aria-label="Gambar {{ $index + 1 }}" aria-selected="{{ $index === 0 ? 'true' : 'false' }}"></button>
+                        @endforeach
+                    </div>
+                </div>
+
                 <div class="container public-hero-content">
                     <div class="row align-items-center">
                         <div class="col-lg-7">
@@ -66,18 +101,37 @@
                             </div>
                         </div>
 
-                        <div class="col-lg-5">
-                            <div class="public-visual">
-                                <img
-                                    class="public-visual-logo"
-                                    src="{{ asset('images/permigastara-logo.png') }}"
-                                    alt="Logo PERMIGASTARA"
-                                >
-                            </div>
-                        </div>
                     </div>
                 </div>
             </section>
+
+            @if ($landingVideos->isNotEmpty())
+                <section class="public-section public-videos" id="video">
+                    <div class="container">
+                        <div class="mb-4">
+                            <span class="public-section-label">Galeri video</span>
+                            <h2 class="public-section-title">Video PERMIGASTARA</h2>
+                        </div>
+                        <div class="row g-4">
+                            @foreach ($landingVideos as $video)
+                                <div class="col-lg-6">
+                                    <article class="public-video-card">
+                                        <video controls playsinline preload="metadata">
+                                            <source
+                                                src="{{ $video->url() }}"
+                                                type="{{ str_ends_with(strtolower($video->path), '.webm') ? 'video/webm' : 'video/mp4' }}"
+                                            >
+                                        </video>
+                                        @if ($video->title)
+                                            <h3 class="public-video-title">{{ $video->title }}</h3>
+                                        @endif
+                                    </article>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </section>
+            @endif
 
             <section class="public-section" id="profil">
                 <div class="container">

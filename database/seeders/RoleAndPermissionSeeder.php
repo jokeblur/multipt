@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -47,6 +46,7 @@ class RoleAndPermissionSeeder extends Seeder
             'view_activity_logs',
             'view_all_progress',
             'approve_progress',
+            'manage_landing_media',
         ];
 
         // Admin PT Permissions
@@ -88,4 +88,3 @@ class RoleAndPermissionSeeder extends Seeder
         $staffPt->syncPermissions($staffPtPermissions);
     }
 }
-

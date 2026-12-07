@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CompanyProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LandingMediaController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectApplicationController;
 use App\Http\Controllers\ProjectController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\ProjectTimelineController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\LogActivityMiddleware;
+use App\Models\LandingMedia;
 use App\Models\Project;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +31,13 @@ Route::get('/', function (): RedirectResponse|View {
         ->paginate(9, ['id', 'company_id', 'public_snapshot'], 'proyek')
         ->fragment('proyek');
 
-    return view('welcome', compact('projects'));
+    $landingMedia = LandingMedia::query()
+        ->where('is_active', true)
+        ->orderBy('sort_order')
+        ->orderBy('id')
+        ->get();
+
+    return view('welcome', compact('projects', 'landingMedia'));
 })->name('home');
 
 Route::middleware('guest')->group(function (): void {
@@ -41,6 +49,13 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::middleware('auth')->group(function (): void {
+        Route::get('/landing-media', [LandingMediaController::class, 'index'])->name('landing-media.index');
+        Route::post('/landing-media/images', [LandingMediaController::class, 'storeImages'])->name('landing-media.images.store');
+        Route::post('/landing-media/video', [LandingMediaController::class, 'storeVideo'])->name('landing-media.video.store');
+        Route::post('/landing-media/video/chunk', [LandingMediaController::class, 'storeVideoChunk'])->name('landing-media.video.chunk');
+        Route::delete('/landing-media/{landingMedia}', [LandingMediaController::class, 'destroy'])->name('landing-media.destroy');
+    });
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/reports', [ReportController::class, 'index'])
         ->middleware('can:view_reports')

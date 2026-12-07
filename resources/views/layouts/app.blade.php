@@ -419,6 +419,12 @@
                             <span>Pengguna</span>
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('landing-media.index') }}" class="{{ request()->routeIs('landing-media.*') ? 'active' : '' }}">
+                            <i class="fas fa-photo-film"></i>
+                            <span>Media Landing Page</span>
+                        </a>
+                    </li>
                 @else
                     <li class="menu-title">Menu</li>
                     <li>

@@ -3,6 +3,12 @@
         Options -MultiViews -Indexes
     </IfModule>
 
+    php_value post_max_size 2G
+    php_value upload_max_filesize 2G
+    php_value memory_limit 512M
+    php_value max_execution_time 36000
+    php_value max_input_time 36000
+
     RewriteEngine On
 
     # Handle Authorization Header
