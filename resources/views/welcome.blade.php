@@ -13,8 +13,139 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @if (file_exists(public_path('build/manifest.json')))
+            @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @endif
+
+        <style>
+            .public-home .public-hero {
+                min-height: 650px;
+                display: grid;
+                align-items: center;
+                position: relative;
+                overflow: hidden;
+                padding: clamp(5rem, 8vw, 7.5rem) 0;
+                background: #102842;
+            }
+
+            .public-home .public-hero-content {
+                position: relative;
+                z-index: 3;
+            }
+
+            .public-home .public-hero-carousel {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                width: 100%;
+                min-height: 100%;
+                display: block;
+                overflow: hidden;
+                border: 0;
+                border-radius: 0;
+                background: #102842;
+            }
+
+            .public-home .public-hero-carousel::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                background: linear-gradient(90deg, rgb(9 31 53 / 92%) 0%, rgb(9 31 53 / 76%) 38%, rgb(9 31 53 / 20%) 68%, rgb(9 31 53 / 8%) 100%);
+                pointer-events: none;
+            }
+
+            .public-home .public-carousel-track {
+                width: 100%;
+                height: 100%;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .public-home .public-carousel-slide {
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 500ms ease, visibility 500ms ease;
+            }
+
+            .public-home .public-carousel-slide.is-active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .public-home .public-carousel-slide img {
+                width: 100%;
+                height: 100%;
+                display: block;
+                object-fit: cover;
+            }
+
+            .public-home .public-carousel-control {
+                width: 2.5rem;
+                height: 2.5rem;
+                display: grid;
+                place-items: center;
+                position: absolute;
+                top: 50%;
+                z-index: 2;
+                border: 0;
+                border-radius: 50%;
+                color: #102842;
+                background: rgb(255 255 255 / 92%);
+                transform: translateY(-50%);
+            }
+
+            .public-home .public-carousel-control.prev {
+                left: 1.25rem;
+            }
+
+            .public-home .public-carousel-control.next {
+                right: 1.25rem;
+            }
+
+            .public-home .public-carousel-dots {
+                display: flex;
+                justify-content: center;
+                gap: 0.45rem;
+                position: absolute;
+                left: 50%;
+                bottom: 1.25rem;
+                z-index: 3;
+                padding: 0.45rem 0.65rem;
+                border-radius: 999px;
+                background: rgb(16 40 66 / 55%);
+                transform: translateX(-50%);
+            }
+
+            .public-home .public-carousel-dots button {
+                width: 0.48rem;
+                height: 0.48rem;
+                padding: 0;
+                border: 0;
+                border-radius: 999px;
+                background: rgb(255 255 255 / 55%);
+            }
+
+            .public-home .public-carousel-dots button.is-active {
+                width: 1.35rem;
+                background: #fff;
+            }
+
+            @media (max-width: 767.98px) {
+                .public-home .public-hero {
+                    min-height: 560px;
+                }
+
+                .public-home .public-carousel-slide img {
+                    object-position: 62% center;
+                }
+            }
+        </style>
     </head>
     <body class="public-home">
         <header class="public-nav">
@@ -272,5 +403,67 @@
                 <a class="public-nav-link" href="{{ route('login') }}">Masuk ke sistem anggota</a>
             </div>
         </footer>
+
+        <script>
+            (() => {
+                const carousel = document.querySelector('[data-public-carousel]');
+
+                if (!carousel || carousel.dataset.carouselInitialized === 'true') {
+                    return;
+                }
+
+                carousel.dataset.carouselInitialized = 'true';
+
+                const slides = [...carousel.querySelectorAll('.public-carousel-slide')];
+                const dots = [...carousel.querySelectorAll('[data-carousel-dot]')];
+                const previousButton = carousel.querySelector('[data-carousel-prev]');
+                const nextButton = carousel.querySelector('[data-carousel-next]');
+                let activeSlide = 0;
+                let timer;
+
+                const showSlide = (index) => {
+                    activeSlide = (index + slides.length) % slides.length;
+
+                    slides.forEach((slide, slideIndex) => {
+                        slide.classList.toggle('is-active', slideIndex === activeSlide);
+                    });
+
+                    dots.forEach((dot, dotIndex) => {
+                        const isActive = dotIndex === activeSlide;
+                        dot.classList.toggle('is-active', isActive);
+                        dot.setAttribute('aria-selected', String(isActive));
+                    });
+                };
+
+                const restartTimer = () => {
+                    window.clearInterval(timer);
+                    timer = window.setInterval(() => showSlide(activeSlide + 1), 5500);
+                };
+
+                previousButton?.addEventListener('click', () => {
+                    showSlide(activeSlide - 1);
+                    restartTimer();
+                });
+
+                nextButton?.addEventListener('click', () => {
+                    showSlide(activeSlide + 1);
+                    restartTimer();
+                });
+
+                dots.forEach((dot) => {
+                    dot.addEventListener('click', () => {
+                        showSlide(Number(dot.dataset.carouselDot));
+                        restartTimer();
+                    });
+                });
+
+                carousel.addEventListener('mouseenter', () => window.clearInterval(timer));
+                carousel.addEventListener('mouseleave', restartTimer);
+
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    restartTimer();
+                }
+            })();
+        </script>
     </body>
 </html>

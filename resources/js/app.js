@@ -40,6 +40,10 @@ if (sidebar && sidebarToggle) {
 const publicCarousel = document.querySelector('[data-public-carousel]');
 
 if (publicCarousel) {
+    if (publicCarousel.dataset.carouselInitialized === 'true') {
+        // The fallback is already initialized from the welcome page.
+    } else {
+    publicCarousel.dataset.carouselInitialized = 'true';
     const slides = [...publicCarousel.querySelectorAll('.public-carousel-slide')];
     const dots = [...publicCarousel.querySelectorAll('[data-carousel-dot]')];
     const previousButton = publicCarousel.querySelector('[data-carousel-prev]');
@@ -88,5 +92,6 @@ if (publicCarousel) {
 
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         restartTimer();
+    }
     }
 }
