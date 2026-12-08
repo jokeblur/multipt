@@ -161,6 +161,7 @@
                     <a class="public-nav-link" href="#profil">Profil</a>
                     <a class="public-nav-link" href="#tujuan">Tujuan</a>
                     <a class="public-nav-link" href="#bidang">Bidang energi</a>
+                    <a class="public-nav-link public-project-link" href="#berita">Berita</a>
                     <a class="public-nav-link public-project-link" href="#proyek">Proyek</a>
                     <a class="public-button public-button-light border" href="{{ route('login') }}">
                         <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
@@ -263,6 +264,36 @@
                     </div>
                 </section>
             @endif
+
+            <section class="public-section" id="berita">
+                <div class="container">
+                    <div class="mb-5">
+                        <span class="public-section-label">Kabar terbaru</span>
+                        <h2 class="public-section-title">Berita PERMIGASTARA</h2>
+                        <p class="public-section-copy mb-0">Informasi dan kegiatan terbaru dari PERMIGASTARA.</p>
+                    </div>
+                    @if ($newsItems->isNotEmpty())
+                        <div class="row g-4">
+                            @foreach ($newsItems as $item)
+                                <div class="col-md-6 col-lg-4">
+                                    <article class="public-purpose-card h-100">
+                                        @if ($item->imageUrl())
+                                            <img src="{{ $item->imageUrl() }}" alt="" class="w-100 rounded mb-3" style="height: 200px; object-fit: cover;">
+                                        @endif
+                                        <p class="text-muted small mb-2">{{ $item->published_at->format('d M Y') }}</p>
+                                        <h3 class="public-card-title">{{ $item->title }}</h3>
+                                        <p class="public-card-copy">{{ \Illuminate\Support\Str::limit($item->body, 150) }}</p>
+                                        <a href="{{ route('news.show', $item) }}">Baca selengkapnya <span aria-hidden="true">&rarr;</span></a>
+                                    </article>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="mt-4">{{ $newsItems->links('pagination::bootstrap-5') }}</div>
+                    @else
+                        <div class="public-purpose-card"><p class="public-card-copy mb-0">Belum ada berita yang dipublikasikan saat ini.</p></div>
+                    @endif
+                </div>
+            </section>
 
             <section class="public-section" id="profil">
                 <div class="container">

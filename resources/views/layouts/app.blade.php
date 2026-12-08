@@ -425,6 +425,12 @@
                             <span>Media Landing Page</span>
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('news.index') }}" class="{{ request()->routeIs('news.*') ? 'active' : '' }}">
+                            <i class="fas fa-newspaper"></i>
+                            <span>Berita</span>
+                        </a>
+                    </li>
                 @else
                     <li class="menu-title">Menu</li>
                     <li>

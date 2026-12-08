@@ -56,6 +56,7 @@ Super Admin mengelola data seluruh perusahaan dan proyek. Menu utamanya:
 | **Perusahaan** | Membuat, melihat, mengubah, dan mengelola status perusahaan. |
 | **Proyek** | Membuat dan mengelola proyek seluruh perusahaan, melihat pengajuan, serta menunjuk PT. |
 | **Pengguna** | Membuat dan mengelola akun, perusahaan, role, status, dan kata sandi pengguna. |
+| **Berita** | Membuat, mengubah, mempublikasikan, dan menghapus berita halaman awal. |
 | **Laporan** | Melihat laporan progres yang disetujui, memfilter data, dan mengekspor CSV. |
 | **Notifikasi** | Membaca pemberitahuan terkait aktivitas aplikasi. |
 
@@ -89,6 +90,13 @@ Staff PT tidak dapat mengubah Profil Perusahaan, mengelola akun pengguna, mengub
 > **Catatan pengelolaan akun PT:** menu **Pengguna** saat ini hanya ditampilkan untuk Super Admin. Jika perusahaan memerlukan akun Admin PT atau Staff PT tambahan, minta Super Admin membuat atau memperbarui akun tersebut.
 
 ## 5. Panduan menu Super Admin
+
+### Berita
+
+1. Buka **Berita**, lalu pilih **Tambah Berita**.
+2. Isi judul dan isi berita, serta tambahkan gambar jika diperlukan (JPG, PNG, atau WebP, maksimal 10 MB).
+3. Pilih **Draft** untuk menyimpan tanpa menampilkan ke publik, atau **Publikasikan** agar berita tampil di halaman awal. Pilih **Simpan**.
+4. Gunakan **Edit** untuk memperbarui berita atau mengembalikannya ke draft, dan **Hapus** untuk menghapusnya. Pengunjung dapat membuka berita lengkap dari halaman awal.
 
 ### 5.1 Perusahaan
 

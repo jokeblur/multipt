@@ -5,6 +5,7 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CompanyProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingMediaController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectApplicationController;
 use App\Http\Controllers\ProjectController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\LogActivityMiddleware;
 use App\Models\LandingMedia;
+use App\Models\News;
 use App\Models\Project;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +31,7 @@ Route::get('/', function (): RedirectResponse|View {
         ->where('is_public', true)
         ->orderByDesc('id')
         ->paginate(9, ['id', 'company_id', 'public_snapshot'], 'proyek')
+        ->withQueryString()
         ->fragment('proyek');
 
     $landingMedia = LandingMedia::query()
@@ -37,8 +40,19 @@ Route::get('/', function (): RedirectResponse|View {
         ->orderBy('id')
         ->get();
 
-    return view('welcome', compact('projects', 'landingMedia'));
+    $newsItems = News::query()
+        ->whereNotNull('published_at')
+        ->where('published_at', '<=', now())
+        ->orderByDesc('published_at')
+        ->orderByDesc('id')
+        ->paginate(6, ['id', 'title', 'body', 'image_path', 'published_at'], 'berita')
+        ->withQueryString()
+        ->fragment('berita');
+
+    return view('welcome', compact('projects', 'landingMedia', 'newsItems'));
 })->name('home');
+
+Route::get('/berita/{news}', [NewsController::class, 'show'])->name('news.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -72,6 +86,11 @@ Route::middleware('auth')->group(function (): void {
         ->name('notifications.read');
 
     Route::middleware(LogActivityMiddleware::class)->group(function (): void {
+        Route::resource('admin/berita', NewsController::class)
+            ->except('show')
+            ->parameters(['berita' => 'news'])
+            ->names('news');
+
         Route::get('/proyek-tersedia', [ProjectApplicationController::class, 'index'])
             ->name('project-applications.index');
         Route::get('/projects/{project}/applications/create', [ProjectApplicationController::class, 'create'])
